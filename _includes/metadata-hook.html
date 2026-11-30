@@ -174,3 +174,143 @@
 
   })();
 </script>
+
+<!-- 6. Desktop Left/Right Sidebar Manual Collapse Toggles (Easy Rollback Block) -->
+<style id="arc-layout-toggle-style">
+  .arc-pane-toggle {
+    display: none;
+    position: fixed;
+    bottom: 1.25rem;
+    z-index: 1050;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 9999px;
+    border: 1px solid var(--main-border-color, rgba(128, 128, 128, 0.35));
+    background: var(--card-bg, rgba(30, 30, 30, 0.88));
+    color: var(--text-color, inherit);
+    font-size: 0.95rem;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+    align-items: center;
+    justify-content: center;
+    opacity: 0.78;
+    transition: opacity 0.15s ease, left 0.2s ease, transform 0.15s ease;
+  }
+  .arc-pane-toggle:hover {
+    opacity: 1;
+    transform: translateY(-1px);
+  }
+
+  @media (min-width: 850px) {
+    #arc-toggle-sidebar {
+      display: inline-flex;
+      left: 272px;
+    }
+    html.arc-hide-sidebar #arc-toggle-sidebar {
+      left: 1.25rem;
+    }
+    html.arc-hide-sidebar #sidebar {
+      transform: translateX(-100%) !important;
+      transition: transform 0.2s ease;
+    }
+    html.arc-hide-sidebar #main-wrapper {
+      margin-left: 0 !important;
+      transition: margin-left 0.2s ease;
+    }
+    html.arc-hide-sidebar #topbar-wrapper {
+      left: 0 !important;
+      width: 100% !important;
+    }
+    html.arc-hide-sidebar #main-wrapper > .container {
+      max-width: 1320px !important;
+    }
+  }
+
+  @media (min-width: 1200px) {
+    #arc-toggle-panel {
+      display: inline-flex;
+      right: 1.25rem;
+      bottom: 4.5rem;
+    }
+    html.arc-hide-panel #panel-wrapper {
+      display: none !important;
+    }
+    html.arc-hide-panel #main-wrapper main.col-xl-9,
+    html.arc-hide-panel #tail-wrapper.col-xl-9 {
+      flex: 0 0 100% !important;
+      max-width: 100% !important;
+    }
+    html.arc-hide-panel #main-wrapper > .container {
+      max-width: 1320px !important;
+    }
+  }
+</style>
+
+<script>
+  (function() {
+    var SIDEBAR_KEY = 'arc.hideSidebar';
+    var PANEL_KEY = 'arc.hidePanel';
+    var root = document.documentElement;
+
+    try {
+      if (localStorage.getItem(SIDEBAR_KEY) === '1') {
+        root.classList.add('arc-hide-sidebar');
+      }
+      if (localStorage.getItem(PANEL_KEY) === '1') {
+        root.classList.add('arc-hide-panel');
+      }
+    } catch (e) {}
+
+    function mountToggles() {
+      if (!document.body || document.getElementById('arc-toggle-sidebar')) {
+        return;
+      }
+
+      var leftBtn = document.createElement('button');
+      leftBtn.id = 'arc-toggle-sidebar';
+      leftBtn.type = 'button';
+      leftBtn.className = 'arc-pane-toggle';
+
+      var rightBtn = document.createElement('button');
+      rightBtn.id = 'arc-toggle-panel';
+      rightBtn.type = 'button';
+      rightBtn.className = 'arc-pane-toggle';
+
+      function syncLabels() {
+        var sHidden = root.classList.contains('arc-hide-sidebar');
+        leftBtn.textContent = sHidden ? '»' : '«';
+        leftBtn.title = sHidden ? '좌측 사이드바 펼치기' : '좌측 사이드바 접기';
+        leftBtn.setAttribute('aria-label', leftBtn.title);
+
+        var pHidden = root.classList.contains('arc-hide-panel');
+        rightBtn.textContent = pHidden ? '«' : '»';
+        rightBtn.title = pHidden ? '우측 패널 펼치기' : '우측 패널 접기';
+        rightBtn.setAttribute('aria-label', rightBtn.title);
+      }
+
+      leftBtn.addEventListener('click', function() {
+        var hidden = root.classList.toggle('arc-hide-sidebar');
+        try { localStorage.setItem(SIDEBAR_KEY, hidden ? '1' : '0'); } catch (e) {}
+        syncLabels();
+      });
+
+      rightBtn.addEventListener('click', function() {
+        var hidden = root.classList.toggle('arc-hide-panel');
+        try { localStorage.setItem(PANEL_KEY, hidden ? '1' : '0'); } catch (e) {}
+        syncLabels();
+      });
+
+      syncLabels();
+      document.body.appendChild(leftBtn);
+      document.body.appendChild(rightBtn);
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', mountToggles);
+    } else {
+      mountToggles();
+    }
+  })();
+</script>
